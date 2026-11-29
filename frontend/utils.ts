@@ -68,3 +68,17 @@ export function generateDates(start: Date, end: Date, days: number[]): string[] 
 
     return dates;
 }
+
+export function getTopPriorityTasks(tasks: Task[], count = 3): Task[] {
+    return tasks
+        .filter((task) => !task.completed)
+        .sort((a, b) => calculateUrgency(b) - calculateUrgency(a))
+        .slice(0, count);
+}
+
+export function toDateString(date: Date): string {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+    return `${year}-${month}-${day}`;
+}
