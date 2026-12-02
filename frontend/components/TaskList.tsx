@@ -13,7 +13,7 @@ function TaskList ({ id, tasks, onEdit }: Props) {
             {tasks.map((task) => (
                 <li key={task.id}> 
                     {task.title} {task.deadline} {renderTaskImportance(task.importance)}
-                    <button type="button" onClick={() => onEdit(task)}>   {/* ③ ボタンを追加 */}
+                    <button type="button" onClick={() => onEdit(task)}> 
                     編集
                     </button>
                 </li>))}

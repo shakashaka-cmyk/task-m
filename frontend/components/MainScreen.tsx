@@ -2,8 +2,10 @@ import { useEffect, useState } from "react";
 import type { Task } from "../task";
 import { getTasks } from "../api";
 import TaskList from "./TaskList";
-import AddTaskForm from "./AddTaskForm"
+import AddTaskForm from "./AddTaskForm";
 import EditTaskForm from "./EditTaskForm";
+import TopPriority from "./TopPriority";   
+import Calendar from "./Calendar";         
 
 type View = "list" | "add" | "edit";
 
@@ -60,7 +62,9 @@ function MainScreen () {
 
     return (
     <div id="app-display">
+      <Calendar tasks={tasks} onEdit={startEdit} />
       <div id="displaying">
+        <TopPriority tasks={tasks} /> 
         <h2>課題一覧</h2>
         <TaskList id="task-list" tasks={incompleteTasks} onEdit={startEdit}/>
         <div>
