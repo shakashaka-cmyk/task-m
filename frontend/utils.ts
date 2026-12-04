@@ -69,6 +69,32 @@ export function generateDates(start: Date, end: Date, days: number[]): string[] 
     return dates;
 }
 
+export function generateRegularDates(
+  startDate: string,
+  endDate: string,
+  days: number[]
+): string[] {
+  const parseDate = (s: string): Date => {
+    const [y = 0, m = 1, d = 1] = s.split("-").map(Number);
+    return new Date(y, m - 1, d);
+  };
+
+  const current = parseDate(startDate);
+  const end = parseDate(endDate);
+  const result: string[] = [];
+
+  while (current <= end) {
+    if (days.includes(current.getDay())) {
+      const y = current.getFullYear();
+      const m = String(current.getMonth() + 1).padStart(2, "0");
+      const d = String(current.getDate()).padStart(2, "0");
+      result.push(`${y}-${m}-${d}`);
+    }
+    current.setDate(current.getDate() + 1);
+  }
+  return result;
+}
+
 export function getTopPriorityTasks(tasks: Task[], count = 3): Task[] {
     return tasks
         .filter((task) => !task.completed)
