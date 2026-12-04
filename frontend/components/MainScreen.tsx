@@ -51,9 +51,11 @@ function MainScreen () {
   }
 
   if (view === "edit" && editingTask) {
+    const seriesTasks = tasks.filter((t) => t.title === editingTask.title);
     return (
       <EditTaskForm
         task={editingTask}
+        seriesTasks={seriesTasks}
         onChanged={reloadAndBackToList}
         onCancel={backToList}
       />
