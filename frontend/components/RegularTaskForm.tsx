@@ -40,7 +40,6 @@ function RegularTaskForm({ onAdded, onCancel }: Props) {
 
     setSubmitting(true);
     try {
-      // SQLiteなので1件ずつ順番に追加する
       for (const deadline of dates) {
         await createTask({ title, deadline, importance, completed: false });
       }
