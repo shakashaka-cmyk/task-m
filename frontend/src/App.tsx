@@ -2,6 +2,7 @@ import { useState } from "react";
 import LoginForm from "./components/LoginForm";
 import RegisterForm from "./components/RegisterForm";
 import MainScreen from "./components/MainScreen";
+import Header from "./components/Header";
 
 type AuthView = "login" | "register";
 
@@ -11,19 +12,31 @@ function App() {
   );
   const [authView, setAuthView] = useState<AuthView>("login");
 
+  let content;
   if (isLoggedIn) {
-    return <MainScreen />;
+    content = <MainScreen />;
+  } else if (authView === "register") {
+    content = <RegisterForm onBack={() => setAuthView("login")} />;
+  } else {
+    content = (
+      <LoginForm
+        onRegisterClick={() => setAuthView("register")}
+        onLoginSuccess={() => setIsLoggedIn(true)}
+      />
+    );
   }
 
-  if (authView === "register") {
-    return <RegisterForm onBack={() => setAuthView("login")} />;
-  }
+  const handleLogout = () => {
+  localStorage.removeItem("token");
+  localStorage.removeItem("username");
+  setIsLoggedIn(false);
+};
 
   return (
-    <LoginForm
-      onRegisterClick={() => setAuthView("register")}
-      onLoginSuccess={() => setIsLoggedIn(true)}
-    />
+    <>
+      <Header  isLoggedIn={isLoggedIn} onLogout={handleLogout}/>
+      {content}
+    </>
   );
 }
 

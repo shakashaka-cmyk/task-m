@@ -9,19 +9,19 @@ header {
     position: relative;
 }
 
-#menu-button {
-    background: none;
+.menu-button {
+    background: white;
     border: none;
-    font-size: 28px;
+    font-size: 35px;
     cursor: pointer;
     padding: 0;
-    color: white;
+    color: black;
     transition: transform 0.2s;
     position: absolute;
     left: 20px;
 }
 
-#menu-button:hover {
+.menu-button:hover {
     transform: scale(1.1);
 }
 
@@ -95,6 +95,7 @@ header {
     color: white;
     border: none;
     padding: 10px 16px;
+    margin:15px 0;
     font-size: 18px;
     border-radius: 10px;
     cursor: pointer;
@@ -252,4 +253,93 @@ header {
     color: #333;
     background-color: #ccc;
     cursor: pointer;
+}
+
+.app-header {
+  display: flex;
+  align-items: center;
+  padding: 12px 20px;
+  border-bottom: 1px solid #e5e7eb;
+  background: #ffffff;
+}
+
+.app-logo {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: #1f2937;
+}
+
+.menu-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.3);
+    z-index: 1000;
+}
+
+.menu-panel {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 260px;
+    height: 100%;
+    box-sizing: border-box;
+    padding: 20px;
+    background: #f8f9fa;
+    color: #333;
+    box-shadow: 2px 0 8px rgba(0, 0, 0, 0.15);
+}
+
+.menu-panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+}
+
+.menu-title {
+    margin: 0;
+    font-size: 1.2rem;
+    font-weight: bold;
+}
+
+.menu-close {
+    border: none;
+    background: transparent;
+    font-size: 28px;
+    line-height: 1;
+    cursor: pointer;
+    color: #333;
+}
+
+.menu-user {
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid #ddd;
+}
+
+.menu-user-label {
+    margin: 0 0 4px;
+    font-size: 12px;
+    color: #666;
+}
+
+.menu-user-name {
+    margin: 0;
+    font-weight: bold;
+}
+
+.menu-item {
+    width: 100%;
+    padding: 10px;
+    border: none;
+    border-radius: 4px;
+    background: #333;
+    color: #fff;
+    cursor: pointer;
+}
+
+.menu-item:hover {
+    background: #555;
 }
