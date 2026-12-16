@@ -4,7 +4,9 @@ import (
 	"database/sql"
 	"encoding/json"
 	"fmt"
+	"mime"
 	"net/http"
+	"net/smtp"
 	"os"
 	"strconv"
 	"strings"
@@ -13,6 +15,28 @@ import (
 	_ "github.com/mattn/go-sqlite3"
 	"golang.org/x/crypto/bcrypt"
 )
+
+func sendMail(to, subject, body string) error {
+	host := "smtp.gmail.com"
+	port := "587"
+	from := os.Getenv("MAIL_FROM")
+	password := os.Getenv("MAIL_PASSWORD")
+
+	if from == "" || password == "" {
+		return fmt.Errorf("MAIL_FROM か MAIL_PASSWORD が設定されていません")
+	}
+
+	msg := "From: " + from + "\r\n" +
+		"To: " + to + "\r\n" +
+		"Subject: " + mime.QEncoding.Encode("UTF-8", subject) + "\r\n" +
+		"MIME-Version: 1.0\r\n" +
+		"Content-Type: text/plain; charset=UTF-8\r\n" +
+		"\r\n" +
+		body
+
+	auth := smtp.PlainAuth("", from, password, host)
+	return smtp.SendMail(host+":"+port, auth, from, []string{to}, []byte(msg))
+}
 
 func getTasks(w http.ResponseWriter, r *http.Request) {
 
@@ -402,6 +426,12 @@ func main() {
 	port := os.Getenv("PORT")
 	if port == "" {
 		port = "8080"
+	}
+
+	if to := os.Getenv("TEST_MAIL_TO"); to != "" {
+		err := sendMail(to, "Task-m テスト", "このメールが届けば、送信設定は成功です。")
+		fmt.Println("送信結果:", err)
+		return
 	}
 
 	mux := http.NewServeMux()
