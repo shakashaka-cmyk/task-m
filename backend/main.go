@@ -423,6 +423,11 @@ func main() {
 		panic(err)
 	}
 
+	err = migrateUsersForNotification()
+	if err != nil {
+		panic(err)
+	}
+
 	port := os.Getenv("PORT")
 	if port == "" {
 		port = "8080"
@@ -479,6 +484,17 @@ func main() {
 		if r.Method == "PUT" {
 			updateTask(w, r)
 			return
+		}
+	})
+
+	mux.HandleFunc("/me/settings", func(w http.ResponseWriter, r *http.Request) {
+		switch r.Method {
+		case "GET":
+			getSettings(w, r)
+		case "PUT":
+			updateSettings(w, r)
+		default:
+			http.Error(w, "Method Not Allowed", 405)
 		}
 	})
 
