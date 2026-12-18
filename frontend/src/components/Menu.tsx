@@ -1,11 +1,15 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import NotificationSettings from "./NotificationSettings";
 
 type Props = {
   onClose: () => void;
   onLogout: () => void;
 };
 
+type MenuView = "main" | "settings";
+
 function Menu({ onClose, onLogout }: Props) {
+  const [view, setView] = useState<MenuView>("main");
   const username = localStorage.getItem("username") ?? "不明";
 
   useEffect(() => {
@@ -31,14 +35,23 @@ function Menu({ onClose, onLogout }: Props) {
           </button>
         </div>
 
-        <div className="menu-user">
-          <p className="menu-user-label">ユーザー名</p>
-          <p className="menu-user-name">{username}</p>
-        </div>
+        {view === "main" ? (
+          <>
+            <div className="menu-user">
+              <p className="menu-user-label">ユーザー名</p>
+              <p className="menu-user-name">{username}</p>
+            </div>
 
-        <button className="menu-item" onClick={handleLogout}>
-          ログアウト
-        </button>
+            <button className="menu-item" onClick={() => setView("settings")}>
+              通知設定
+            </button>
+            <button className="menu-item menu-item-sub" onClick={handleLogout}>
+              ログアウト
+            </button>
+          </>
+        ) : (
+          <NotificationSettings onBack={() => setView("main")} />
+        )}
       </nav>
     </div>
   );

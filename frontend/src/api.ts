@@ -111,3 +111,43 @@ export async function login(username: string, password: string):Promise<string> 
     return data.token;
 }
   
+export type Settings = {
+  email: string;
+  notify_enabled: boolean;
+  notify_time: string;
+};
+
+export async function getSettings(): Promise<Settings> {
+  const response = await fetch("/me/settings", {
+    headers: {
+      "Authorization": "Bearer " + getToken(),
+    },
+  });
+  if (!response.ok) {
+    throw new Error("設定の取得に失敗しました");
+  }
+  return await response.json();
+}
+
+// Go が返す英語のエラーを、日本語に直す
+const SETTINGS_ERRORS: Record<string, string> = {
+  "invalid email": "メールアドレスの形式が正しくありません",
+  "invalid notify_time (HH:MM)": "時刻の形式が正しくありません",
+  "email is required to enable notification":
+    "通知をオンにするには、メールアドレスが必要です",
+};
+
+export async function updateSettings(settings: Settings): Promise<void> {
+  const response = await fetch("/me/settings", {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": "Bearer " + getToken(),
+    },
+    body: JSON.stringify(settings),
+  });
+  if (!response.ok) {
+    const text = (await response.text()).trim();
+    throw new Error(SETTINGS_ERRORS[text] ?? "設定の保存に失敗しました");
+  }
+}
