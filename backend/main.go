@@ -433,12 +433,6 @@ func main() {
 		port = "8080"
 	}
 
-	if to := os.Getenv("TEST_MAIL_TO"); to != "" {
-		err := sendMail(to, "Task-m テスト", "このメールが届けば、送信設定は成功です。")
-		fmt.Println("送信結果:", err)
-		return
-	}
-
 	mux := http.NewServeMux()
 
 	mux.HandleFunc("/register", func(w http.ResponseWriter, r *http.Request) {
