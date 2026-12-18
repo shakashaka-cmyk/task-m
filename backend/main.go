@@ -512,6 +512,8 @@ func main() {
 		fs.ServeHTTP(w, r)
 	})
 
+	go startNotifier()
+
 	fmt.Println("server start:", port)
 
 	err = http.ListenAndServe(":"+port, mux)
