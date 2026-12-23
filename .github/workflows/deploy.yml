@@ -1,0 +1,68 @@
+name: Deploy to Azure
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Build frontend
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run build
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: backend/go.mod
+
+      - name: Build backend
+        working-directory: backend
+        env:
+          CGO_ENABLED: "1"
+        run: go build -o taskm-server .
+
+      - name: Set up SSH
+        env:
+          SSH_KEY: ${{ secrets.AZURE_SSH_KEY }}
+          HOST: ${{ secrets.AZURE_HOST }}
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -H "$HOST" >> ~/.ssh/known_hosts
+
+      - name: Deploy
+        env:
+          HOST: ${{ secrets.AZURE_HOST }}
+          USER_NAME: ${{ secrets.AZURE_USER }}
+        run: |
+          rsync -az --delete frontend/dist/ "$USER_NAME@$HOST:~/task-m/frontend/dist/"
+          scp backend/taskm-server "$USER_NAME@$HOST:~/task-m/backend/taskm-server.new"
+          ssh "$USER_NAME@$HOST" 'mv ~/task-m/backend/taskm-server.new ~/task-m/backend/taskm-server && sudo systemctl restart taskm'
+
+      - name: Health check
+        env:
+          HOST: ${{ secrets.AZURE_HOST }}
+        run: |
+          for i in $(seq 1 10); do
+            code=$(curl -s -o /dev/null -w "%{http_code}" "http://$HOST/" || true)
+            if [ "$code" = "200" ]; then echo "OK"; exit 0; fi
+            sleep 3
+          done
+          echo "health check failed"; exit 1
