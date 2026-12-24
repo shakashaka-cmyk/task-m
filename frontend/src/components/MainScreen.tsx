@@ -64,21 +64,31 @@ function MainScreen () {
 
     return (
     <div id="app-display">
+      <div className="add-bar">
+        <button
+          type="button"
+          className="add-button"
+          onClick={() => setView("add")}
+        >
+          ＋ 課題を追加
+        </button>
+      </div>
+
+      <section className="top-priority-section">
+        <TopPriority tasks={tasks} />
+      </section>
+
       <Calendar tasks={tasks} onEdit={startEdit} />
+
       <div id="displaying">
-        <TopPriority tasks={tasks} /> 
         <h2>課題一覧</h2>
-        <TaskList id="task-list" tasks={incompleteTasks} onEdit={startEdit}/>
-        <div>
-          <button id="add-button" type="button" onClick={() => setView("add")}>
-            課題を追加
-          </button>
-        </div>
+        <TaskList id="task-list" tasks={incompleteTasks} onEdit={startEdit} />
 
         <h2>達成済課題</h2>
-        <TaskList id="end-list" tasks={completedTasks} onEdit={startEdit}/>
+        <TaskList id="end-list" tasks={completedTasks} onEdit={startEdit} />
       </div>
     </div>
   );
 }
+
 export default MainScreen

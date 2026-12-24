@@ -250,7 +250,6 @@ header {
     margin: 10px 30px;
     border: none;
     border-radius: 4px;
-    color: #333;
     background-color: #ccc;
     cursor: pointer;
 }
@@ -407,4 +406,49 @@ header {
     margin: 0;
     font-size: 13px;
     color: #333;
+}
+
+.top-bar-title {
+    margin: 0;
+    font-size: 1rem;
+}
+
+.add-button {
+    padding: 8px 14px;
+    border: none;
+    border-radius: 999px;
+ 
+    color: #333;   background: #333;
+    color: #fff;
+    font-size: 14px;
+    cursor: pointer;
+    transition: transform 0.2s;
+}
+
+.add-button:hover {
+    background: #555;
+    transform: scale(1.04);
+}
+
+.add-bar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    justify-content: flex-end;
+    padding: 8px 16px;
+    background: #fff;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.top-priority-section {
+    padding: 8px 16px 0;
+}
+
+.top-priority-section .top-priority-task {
+    display: inline-block;
+    margin: 0 6px 6px 0;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 13px;
 }
