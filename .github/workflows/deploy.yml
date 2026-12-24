@@ -61,7 +61,7 @@ jobs:
           HOST: ${{ secrets.AZURE_HOST }}
         run: |
           for i in $(seq 1 10); do
-            code=$(curl -s -o /dev/null -w "%{http_code}" "http://$HOST/" || true)
+            code=$(curl -s -o /dev/null -w "%{http_code}" "https://$taskm-vm.japaneast.cloudapp.azure.com/" || true)
             if [ "$code" = "200" ]; then echo "OK"; exit 0; fi
             sleep 3
           done
