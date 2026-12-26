@@ -57,11 +57,9 @@ jobs:
           ssh "$USER_NAME@$HOST" 'mv ~/task-m/backend/taskm-server.new ~/task-m/backend/taskm-server && sudo systemctl restart taskm'
 
       - name: Health check
-        env:
-          HOST: ${{ secrets.AZURE_HOST }}
         run: |
           for i in $(seq 1 10); do
-            code=$(curl -s -o /dev/null -w "%{http_code}" "https://$taskm-vm.japaneast.cloudapp.azure.com/" || true)
+            code=$(curl -s -o /dev/null -w "%{http_code}" "https://taskm-vm.japaneast.cloudapp.azure.com/" || true)
             if [ "$code" = "200" ]; then echo "OK"; exit 0; fi
             sleep 3
           done
