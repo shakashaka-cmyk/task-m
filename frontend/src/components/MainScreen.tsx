@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { Task } from "../task";
 import { getTasks } from "../api";
+import { updateBadge } from "../badge";
 import TaskList from "./TaskList";
 import AddTaskForm from "./AddTaskForm";
 import EditTaskForm from "./EditTaskForm";
@@ -19,6 +20,7 @@ function MainScreen () {
         try {
         const data = await getTasks();
         setTasks(data);
+        void updateBadge(data); // アイコンの数字も、最新の課題に合わせる
         } catch {
         alert("タスクの取得に失敗しました");
         }

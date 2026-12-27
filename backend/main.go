@@ -428,6 +428,11 @@ func main() {
 		panic(err)
 	}
 
+	err = createPushSubscriptionsTable()
+	if err != nil {
+		panic(err)
+	}
+
 	port := os.Getenv("PORT")
 	if port == "" {
 		port = "8080"
@@ -490,6 +495,24 @@ func main() {
 		default:
 			http.Error(w, "Method Not Allowed", 405)
 		}
+	})
+
+	mux.HandleFunc("/push/public-key", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == "GET" {
+			getPushPublicKey(w, r)
+			return
+		}
+
+		http.Error(w, "Method Not Allowed", 405)
+	})
+
+	mux.HandleFunc("/me/push-subscriptions", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == "POST" {
+			savePushSubscription(w, r)
+			return
+		}
+
+		http.Error(w, "Method Not Allowed", 405)
 	})
 
 	fs := http.FileServer(http.Dir("/home/ubuntu/task-m/frontend/dist"))
