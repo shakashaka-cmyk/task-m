@@ -3,6 +3,7 @@ import LoginForm from "./components/LoginForm";
 import RegisterForm from "./components/RegisterForm";
 import MainScreen from "./components/MainScreen";
 import Header from "./components/Header";
+import { clearBadge } from "./badge";
 
 type AuthView = "login" | "register";
 
@@ -30,6 +31,7 @@ function App() {
   localStorage.removeItem("token");
   localStorage.removeItem("username");
   setIsLoggedIn(false);
+  void clearBadge(); // 前の人の数字を残さない
 };
 
   return (
