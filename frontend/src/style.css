@@ -451,9 +451,19 @@ header {
 .top-priority-section .top-priority-task {
     display: inline-block;
     margin: 0 6px 6px 0;
-    padding: 4px 10px;
+    min-height: 36px; /* 指で押しやすい大きさ */
+    padding: 4px 14px;
+    border: none;
     border-radius: 999px;
+    font-family: inherit;
     font-size: 13px;
+    text-align: left;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+}
+
+.top-priority-section .top-priority-task:hover {
+    opacity: 0.85;
 }
 
 /* 課題の追加・編集画面 */

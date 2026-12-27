@@ -77,7 +77,7 @@ function MainScreen () {
       </div>
 
       <section className="top-priority-section">
-        <TopPriority tasks={tasks} />
+        <TopPriority tasks={tasks} onEdit={startEdit} />
       </section>
 
       <Calendar tasks={tasks} onEdit={startEdit} />
