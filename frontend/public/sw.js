@@ -35,9 +35,11 @@ async function handlePush(data) {
   }
 
   // 受け取ったら必ず表示する約束なので、上で失敗していても通知は出す
+  // 文や tag を変えるときは、件数を書き換える src/badge.ts もそろえる
   await self.registration.showNotification("Task-m", {
     body: count > 0 ? `今日が期限の課題が ${count}件 あります` : "課題を確認しましょう",
     icon: "/icons/icon-192.png",
+    badge: "/icons/badge-96.png", // Android の画面上部に出る、白いアイコン
     tag: "today-tasks", // 同じ tag の古い通知は、新しいものに置き換わる
   });
 }
