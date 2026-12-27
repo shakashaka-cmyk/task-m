@@ -497,6 +497,24 @@ func main() {
 		}
 	})
 
+	mux.HandleFunc("/push/public-key", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == "GET" {
+			getPushPublicKey(w, r)
+			return
+		}
+
+		http.Error(w, "Method Not Allowed", 405)
+	})
+
+	mux.HandleFunc("/me/push-subscriptions", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == "POST" {
+			savePushSubscription(w, r)
+			return
+		}
+
+		http.Error(w, "Method Not Allowed", 405)
+	})
+
 	fs := http.FileServer(http.Dir("/home/ubuntu/task-m/frontend/dist"))
 
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
