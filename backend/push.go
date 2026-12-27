@@ -2,10 +2,21 @@ package main
 
 import (
 	"encoding/json"
+	"errors"
+	"fmt"
 	"net/http"
 	"net/url"
 	"os"
+	"time"
+
+	webpush "github.com/SherClockHolmes/webpush-go"
 )
+
+// 宛先がもう使えない(通知をオフにした、アプリを消したなど)ことを表すエラー
+var errPushGone = errors.New("push subscription is gone")
+
+// プッシュサービスの返事が遅くても、ずっと待ち続けないようにする
+var pushClient = &http.Client{Timeout: 10 * time.Second}
 
 // ブラウザがくれる、プッシュ通知の宛先。JSONの形は Web Push の規格で決まっている
 type PushSubscription struct {
@@ -87,4 +98,84 @@ func savePushSubscription(w http.ResponseWriter, r *http.Request) {
 	}
 
 	w.Write([]byte("saved"))
+}
+
+// 1つの宛先に、プッシュ通知を送る
+// 送り先は端末ではなく、Google や Apple のプッシュサービス。そこから端末に届く
+func sendPush(s PushSubscription, message []byte) error {
+	publicKey := os.Getenv("VAPID_PUBLIC_KEY")
+	privateKey := os.Getenv("VAPID_PRIVATE_KEY")
+	subject := os.Getenv("VAPID_SUBJECT") // 送信者の連絡先。メールアドレスか https の URL
+	if publicKey == "" || privateKey == "" || subject == "" {
+		return errors.New("VAPID_PUBLIC_KEY か VAPID_PRIVATE_KEY か VAPID_SUBJECT が設定されていません")
+	}
+
+	// 中身の暗号化と、VAPID 鍵での署名は、ライブラリがやってくれる
+	res, err := webpush.SendNotification(message, &webpush.Subscription{
+		Endpoint: s.Endpoint,
+		Keys:     webpush.Keys{P256dh: s.Keys.P256dh, Auth: s.Keys.Auth},
+	}, &webpush.Options{
+		HTTPClient:      pushClient,
+		Subscriber:      subject,
+		VAPIDPublicKey:  publicKey,
+		VAPIDPrivateKey: privateKey,
+		TTL:             12 * 60 * 60, // 端末の電源が切れていたら、12時間まで預かってもらう(秒)
+	})
+	if err != nil {
+		return err
+	}
+	defer res.Body.Close()
+
+	if res.StatusCode == http.StatusNotFound || res.StatusCode == http.StatusGone {
+		return errPushGone
+	}
+	if res.StatusCode < 200 || res.StatusCode >= 300 {
+		return fmt.Errorf("プッシュサービスがエラーを返しました: %s", res.Status)
+	}
+	return nil
+}
+
+// そのユーザーが登録した宛先を、全部集める
+func findPushSubscriptions(userID int) ([]PushSubscription, error) {
+	rows, err := db.Query(`
+		SELECT endpoint, p256dh, auth
+		FROM push_subscriptions
+		WHERE user_id = ?
+	`, userID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	var subscriptions []PushSubscription
+	for rows.Next() {
+		var s PushSubscription
+		if err := rows.Scan(&s.Endpoint, &s.Keys.P256dh, &s.Keys.Auth); err != nil {
+			return nil, err
+		}
+		subscriptions = append(subscriptions, s)
+	}
+	return subscriptions, rows.Err()
+}
+
+// そのユーザーの全部の端末に、プッシュ通知を送る
+// 1台で失敗しても、残りの端末には送る。失敗は最後にまとめて返す
+func sendPushToUser(userID int, message []byte) error {
+	subscriptions, err := findPushSubscriptions(userID)
+	if err != nil {
+		return err
+	}
+
+	var errs []error
+	for _, s := range subscriptions {
+		err := sendPush(s, message)
+		if errors.Is(err, errPushGone) {
+			// もう届かない宛先なので、次から送らないように消す
+			_, err = db.Exec(`DELETE FROM push_subscriptions WHERE endpoint = ?`, s.Endpoint)
+		}
+		if err != nil {
+			errs = append(errs, err)
+		}
+	}
+	return errors.Join(errs...)
 }
