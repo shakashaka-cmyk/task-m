@@ -428,6 +428,11 @@ func main() {
 		panic(err)
 	}
 
+	err = createPushSubscriptionsTable()
+	if err != nil {
+		panic(err)
+	}
+
 	port := os.Getenv("PORT")
 	if port == "" {
 		port = "8080"
