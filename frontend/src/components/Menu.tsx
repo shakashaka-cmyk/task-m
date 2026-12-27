@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import NotificationSettings from "./NotificationSettings";
+import PushSettings from "./PushSettings";
 
 type Props = {
   onClose: () => void;
@@ -50,7 +51,10 @@ function Menu({ onClose, onLogout }: Props) {
             </button>
           </>
         ) : (
-          <NotificationSettings onBack={() => setView("main")} />
+          <>
+            <NotificationSettings onBack={() => setView("main")} />
+            <PushSettings />
+          </>
         )}
       </nav>
     </div>

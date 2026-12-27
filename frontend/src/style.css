@@ -367,6 +367,15 @@ header {
     gap: 14px;
 }
 
+.push-settings {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-top: 24px;
+    padding-top: 16px;
+    border-top: 1px solid #ddd;
+}
+
 .settings-back {
     align-self: flex-start;
     border: none;

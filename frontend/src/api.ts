@@ -151,3 +151,30 @@ export async function updateSettings(settings: Settings): Promise<void> {
     throw new Error(SETTINGS_ERRORS[text] ?? "設定の保存に失敗しました");
   }
 }
+
+// プッシュ通知の登録に使う公開鍵を、サーバーからもらう
+export async function getPushPublicKey(): Promise<string> {
+  const response = await fetch("/push/public-key");
+  if (!response.ok) {
+    throw new Error("公開鍵の取得に失敗しました");
+  }
+  const data = await response.json();
+  return data.public_key;
+}
+
+// この端末の宛先を、サーバーに保存してもらう
+export async function savePushSubscription(
+  subscription: PushSubscription
+): Promise<void> {
+  const response = await fetch("/me/push-subscriptions", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": "Bearer " + getToken(),
+    },
+    body: JSON.stringify(subscription),
+  });
+  if (!response.ok) {
+    throw new Error("通知の登録に失敗しました");
+  }
+}
