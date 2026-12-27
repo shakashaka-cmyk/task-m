@@ -12,8 +12,9 @@ function AddTaskForm({ onAdded, onCancel }: Props) {
   const [isRegular, setIsRegular] = useState(false);
 
   return (
-    <div id="add-task-display">
-      <label>
+    <div id="add-task-display" className="form-screen">
+      <h2>課題を追加</h2>
+      <label className="form-check">
         <input
           id="regular-task-add"
           type="checkbox"
@@ -26,12 +27,6 @@ function AddTaskForm({ onAdded, onCancel }: Props) {
       {isRegular ? (
         <RegularTaskForm onAdded={onAdded} onCancel={onCancel} />
       ) : (
-        <>
-        <div id="add-task-text">
-          <p className="assignment-p">|課題名</p>
-          <p className="deadline-p">|締め切り</p>
-          <p className="importance-p">|優先度</p>
-        </div>
         <TaskForm
           submitLabel="追加"
           onSubmit={async (values) => {
@@ -40,7 +35,6 @@ function AddTaskForm({ onAdded, onCancel }: Props) {
           }}
           onCancel={onCancel}
         />
-      </>
       )}
     </div>
   );

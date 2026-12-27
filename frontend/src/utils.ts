@@ -1,16 +1,18 @@
 import type { Task } from "./task";
 
-//残り日数取得
+// 残り日数取得。今日が期限なら 0、過ぎていればマイナスになる
 export function getRemainingDays(deadline: string): number {
-    const today = new Date()
-    const dueDate = new Date(deadline)
+    // new Date("2026-12-27") は日本時間の朝9時になり、9時より前だと1日ずれる
+    // 時刻が混ざらないように、どちらもその日の 0時 にそろえてから引く
+    const [year = 0, month = 1, day = 1] = deadline.split("-").map(Number);
+    const dueDate = new Date(year, month - 1, day);
 
-    const diff = 
-    dueDate.getTime() - today.getTime()
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
 
-    return Math.ceil(
-        diff / (1000 * 60 * 60 * 24)
-    )
+    const diff = dueDate.getTime() - today.getTime();
+
+    return Math.round(diff / (1000 * 60 * 60 * 24));
 }
 
 export function calculateUrgency(task: Task): number {

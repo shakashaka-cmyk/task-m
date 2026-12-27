@@ -3,9 +3,10 @@ import { getTopPriorityTasks, getUrgencyClass, renderTaskImportance } from "../u
 
 type Props = {
   tasks: Task[];
+  onEdit: (task: Task) => void;
 };
 
-function TopPriority({ tasks }: Props) {
+function TopPriority({ tasks, onEdit }: Props) {
   const topTasks = getTopPriorityTasks(tasks);
 
   return (
@@ -13,9 +14,14 @@ function TopPriority({ tasks }: Props) {
       <h2>最優先タスク</h2>
       <div id="top-priority-list">
         {topTasks.map((task) => (
-          <div key={task.id} className={`top-priority-task ${getUrgencyClass(task)}`}>
+          <button
+            key={task.id}
+            type="button"
+            className={`top-priority-task ${getUrgencyClass(task)}`}
+            onClick={() => onEdit(task)}
+          >
             {task.title} {task.deadline} {renderTaskImportance(task.importance)}
-          </div>
+          </button>
         ))}
       </div>
     </div>
