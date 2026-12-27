@@ -13,6 +13,53 @@ import (
 	webpush "github.com/SherClockHolmes/webpush-go"
 )
 
+// テスト用の鍵と DB を用意して、宛先を登録する関数を返す
+func setupPushTest(t *testing.T, serverURL string) func(userID int, path string) {
+	t.Helper()
+
+	privateKey, publicKey, err := webpush.GenerateVAPIDKeys()
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("VAPID_PUBLIC_KEY", publicKey)
+	t.Setenv("VAPID_PRIVATE_KEY", privateKey)
+	t.Setenv("VAPID_SUBJECT", "test@example.com")
+
+	// 本物の app.db を触らないように、テスト用の DB に差し替える
+	oldDB := db
+	testDB, err := sql.Open("sqlite3", filepath.Join(t.TempDir(), "test.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	db = testDB
+	t.Cleanup(func() {
+		testDB.Close()
+		db = oldDB
+	})
+	if err := createPushSubscriptionsTable(); err != nil {
+		t.Fatal(err)
+	}
+
+	// ブラウザが作る鍵の代わり
+	key, err := ecdh.P256().GenerateKey(rand.Reader)
+	if err != nil {
+		t.Fatal(err)
+	}
+	p256dh := base64.RawURLEncoding.EncodeToString(key.PublicKey().Bytes())
+	auth := base64.RawURLEncoding.EncodeToString(make([]byte, 16))
+
+	return func(userID int, path string) {
+		t.Helper()
+		_, err := db.Exec(`
+			INSERT INTO push_subscriptions (user_id, endpoint, p256dh, auth)
+			VALUES (?, ?, ?, ?)
+		`, userID, serverURL+path, p256dh, auth)
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+}
+
 // 偽のプッシュサービスに送って、次の3つを確かめる
 // ・1台で失敗しても、残りの端末に送ること
 // ・使えなくなった宛先(410)だけを消すこと
@@ -35,45 +82,7 @@ func TestSendPushToUser(t *testing.T) {
 	}))
 	defer server.Close()
 
-	privateKey, publicKey, err := webpush.GenerateVAPIDKeys()
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Setenv("VAPID_PUBLIC_KEY", publicKey)
-	t.Setenv("VAPID_PRIVATE_KEY", privateKey)
-	t.Setenv("VAPID_SUBJECT", "test@example.com")
-
-	// 本物の app.db を触らないように、テスト用の DB に差し替える
-	oldDB := db
-	db, err = sql.Open("sqlite3", filepath.Join(t.TempDir(), "test.db"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(func() {
-		db.Close()
-		db = oldDB
-	})
-	if err := createPushSubscriptionsTable(); err != nil {
-		t.Fatal(err)
-	}
-
-	// ブラウザが作る鍵の代わり
-	key, err := ecdh.P256().GenerateKey(rand.Reader)
-	if err != nil {
-		t.Fatal(err)
-	}
-	p256dh := base64.RawURLEncoding.EncodeToString(key.PublicKey().Bytes())
-	auth := base64.RawURLEncoding.EncodeToString(make([]byte, 16))
-
-	add := func(userID int, path string) {
-		_, err := db.Exec(`
-			INSERT INTO push_subscriptions (user_id, endpoint, p256dh, auth)
-			VALUES (?, ?, ?, ?)
-		`, userID, server.URL+path, p256dh, auth)
-		if err != nil {
-			t.Fatal(err)
-		}
-	}
+	add := setupPushTest(t, server.URL)
 	add(1, "/gone")
 	add(1, "/error")
 	add(1, "/ok")

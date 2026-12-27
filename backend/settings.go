@@ -51,6 +51,7 @@ func migrateUsersForNotification() error {
 		{"notify_enabled", "INTEGER NOT NULL DEFAULT 0"},
 		{"notify_time", "TEXT NOT NULL DEFAULT '08:00'"},
 		{"last_notified_date", "TEXT NOT NULL DEFAULT ''"},
+		{"last_pushed_date", "TEXT NOT NULL DEFAULT ''"}, // メールとは別に、プッシュを送った日を記録する
 	}
 	for _, c := range columns {
 		if err := addColumnIfNotExists("users", c[0], c[1]); err != nil {

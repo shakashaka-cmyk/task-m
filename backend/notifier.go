@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"fmt"
 	"log"
 	"strings"
@@ -25,10 +26,14 @@ func startNotifier() {
 	ticker := time.NewTicker(1 * time.Minute)
 	defer ticker.Stop()
 
-	checkAndNotify(time.Now()) // 起動した直後にも、1回チェックする
+	// 起動した直後にも、1回チェックする
+	start := time.Now()
+	checkAndNotify(start)
+	checkAndPush(start)
 
 	for now := range ticker.C {
 		checkAndNotify(now)
+		checkAndPush(now)
 	}
 }
 
@@ -85,6 +90,47 @@ func findTasks(userID int, today, tomorrow string) ([]notifyTask, error) {
 	return tasks, rows.Err()
 }
 
+// プッシュを送る時間になっているユーザーを探す
+// メールの設定は見ない。端末を1台でも登録していれば対象になる
+func findPushTargets(today, nowTime string) ([]int, error) {
+	rows, err := db.Query(`
+		SELECT id
+		FROM users
+		WHERE notify_time <= ?
+		  AND last_pushed_date != ?
+		  AND EXISTS (
+			SELECT 1 FROM push_subscriptions WHERE user_id = users.id
+		  )
+	`, nowTime, today)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	var userIDs []int
+	for rows.Next() {
+		var id int
+		if err := rows.Scan(&id); err != nil {
+			return nil, err
+		}
+		userIDs = append(userIDs, id)
+	}
+	return userIDs, rows.Err()
+}
+
+// そのユーザーの、今日が期限の、未完了の課題を数える
+func countTodayTasks(userID int, today string) (int, error) {
+	var count int
+	err := db.QueryRow(`
+		SELECT COUNT(*)
+		FROM tasks
+		WHERE user_id = ?
+		  AND completed = 0
+		  AND deadline = ?
+	`, userID, today).Scan(&count)
+	return count, err
+}
+
 // メールの本文を作る
 func buildMailBody(tasks []notifyTask, today string) string {
 	var todayList, tomorrowList []string
@@ -110,7 +156,7 @@ func buildMailBody(tasks []notifyTask, today string) string {
 	return b.String()
 }
 
-// 通知の本体。1分ごとに呼ばれる
+// メール通知の本体。1分ごとに呼ばれる
 func checkAndNotify(now time.Time) {
 	now = now.In(jst)
 	today := now.Format("2006-01-02")
@@ -148,6 +194,49 @@ func checkAndNotify(now time.Time) {
 		`, today, t.userID)
 		if err != nil {
 			log.Println("送信済みの記録に失敗:", err)
+		}
+	}
+}
+
+// プッシュ通知の本体。1分ごとに呼ばれる
+func checkAndPush(now time.Time) {
+	now = now.In(jst)
+	today := now.Format("2006-01-02")
+	nowTime := now.Format("15:04")
+
+	userIDs, err := findPushTargets(today, nowTime)
+	if err != nil {
+		log.Println("プッシュ対象の取得に失敗:", err)
+		return
+	}
+
+	for _, userID := range userIDs {
+		count, err := countTodayTasks(userID, today)
+		if err != nil {
+			log.Println("今日の課題を数えるのに失敗:", err)
+			continue
+		}
+
+		if count > 0 {
+			message, err := json.Marshal(map[string]int{"count": count})
+			if err != nil {
+				log.Println("プッシュの中身の作成に失敗:", err)
+				continue
+			}
+			// 失敗しても、下で送信済みにする
+			// やり直すと、成功した端末にも、もう一度届いてしまうため
+			if err := sendPushToUser(userID, message); err != nil {
+				log.Println("プッシュ送信に失敗:", err)
+			}
+		}
+
+		_, err = db.Exec(`
+			UPDATE users
+			SET last_pushed_date = ?
+			WHERE id = ?
+		`, today, userID)
+		if err != nil {
+			log.Println("プッシュ送信済みの記録に失敗:", err)
 		}
 	}
 }
