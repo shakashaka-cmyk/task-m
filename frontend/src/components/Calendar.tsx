@@ -54,9 +54,13 @@ function Calendar({ tasks, onEdit }: Props) {
         {dates.map((date) => {
           const dateString = toDateString(date);
           const dayOfWeek = date.getDay();
-          const dayTasks = tasks.filter(
-            (task) => task.deadline === dateString && !task.completed
-          );
+          const dayTasks = tasks
+            .filter((task) => task.deadline === dateString && !task.completed)
+            .sort((a, b) => b.importance - a.importance);
+
+          // スマホのマスには2行しか入らない。3件以上なら「1件 +残り」にする(隠すのは CSS)
+          const mobileCount = dayTasks.length > 2 ? 1 : 2;
+          const hiddenCount = dayTasks.length - mobileCount;
 
           const classNames = ["day"];
           if (dayOfWeek === 0) classNames.push("sun");
@@ -66,15 +70,16 @@ function Calendar({ tasks, onEdit }: Props) {
           return (
             <div key={dateString} className={classNames.join(" ")}>
               <div>{date.getDate()}</div>
-              {dayTasks.map((task) => (
+              {dayTasks.map((task, i) => (
                 <div
                   key={task.id}
-                  className={`calendar-task ${getUrgencyClass(task)} ${IMPORTANCE_CLASS[task.importance]}`}
+                  className={`calendar-task ${i >= mobileCount ? "calendar-task-extra" : ""} ${getUrgencyClass(task)} ${IMPORTANCE_CLASS[task.importance]}`}
                   onClick={() => onEdit(task)}
                 >
                   {task.title}
                 </div>
               ))}
+              {hiddenCount > 0 && <div className="calendar-more">+{hiddenCount}</div>}
             </div>
           );
         })}

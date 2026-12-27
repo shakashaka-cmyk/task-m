@@ -52,68 +52,86 @@ function RegularTaskForm({ onAdded, onCancel }: Props) {
   };
 
   return (
-    <form id="regular-task-options" onSubmit={handleSubmit}>
-      <p>|課題名</p>
-      <input
-        id="regular-task-title"
-        type="text"
-        value={title}
-        onChange={(e) => setTitle(e.target.value)}
-      />
-
-      <p>|優先度</p>
-      <select
-        id="regular-importance"
-        value={importance}
-        onChange={(e) => setImportance(Number(e.target.value) as 1 | 2 | 3)}
-      >
-        <option value={3}>高</option>
-        <option value={2}>中</option>
-        <option value={1}>低</option>
-      </select>
-
-      <p>|期間</p>
-      <input
-        id="regular-start-date"
-        type="date"
-        value={startDate}
-        onChange={(e) => setStartDate(e.target.value)}
-      />
-      {" 〜 "}
-      <input
-        id="regular-end-date"
-        type="date"
-        value={endDate}
-        onChange={(e) => setEndDate(e.target.value)}
-      />
-
-      <p>|曜日</p>
-      <label>
+    <form id="regular-task-options" className="task-form" onSubmit={handleSubmit}>
+      <label className="form-field">
+        課題名
         <input
-          id="select-all-days"
-          type="checkbox"
-          checked={allSelected}
-          onChange={toggleAll}
+          id="regular-task-title"
+          type="text"
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
         />
-        全て選択
       </label>
-      {DAY_LABELS.map((label, day) => (
-        <label key={day}>
-          <input
-            className="day-checkbox"
-            type="checkbox"
-            checked={days.includes(day)}
-            onChange={() => toggleDay(day)}
-          />
-          {label}
-        </label>
-      ))}
 
-      <div>
-        <button type="submit" id="regular-add-button" disabled={submitting}>
+      <label className="form-field">
+        優先度
+        <select
+          id="regular-importance"
+          value={importance}
+          onChange={(e) => setImportance(Number(e.target.value) as 1 | 2 | 3)}
+        >
+          <option value={3}>高</option>
+          <option value={2}>中</option>
+          <option value={1}>低</option>
+        </select>
+      </label>
+
+      <label className="form-field">
+        開始日
+        <input
+          id="regular-start-date"
+          type="date"
+          value={startDate}
+          onChange={(e) => setStartDate(e.target.value)}
+        />
+      </label>
+
+      <label className="form-field">
+        終了日
+        <input
+          id="regular-end-date"
+          type="date"
+          value={endDate}
+          onChange={(e) => setEndDate(e.target.value)}
+        />
+      </label>
+
+      <fieldset className="day-picker">
+        <legend>曜日</legend>
+        <label className="form-check">
+          <input
+            id="select-all-days"
+            type="checkbox"
+            checked={allSelected}
+            onChange={toggleAll}
+          />
+          全て選択
+        </label>
+        <div className="day-list">
+          {DAY_LABELS.map((label, day) => (
+            <label key={day} className="day-option">
+              <input
+                className="day-checkbox"
+                type="checkbox"
+                checked={days.includes(day)}
+                onChange={() => toggleDay(day)}
+              />
+              {label}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <div className="form-actions">
+        <button
+          type="submit"
+          id="regular-add-button"
+          className="form-button form-button-main"
+          disabled={submitting}
+        >
           {submitting ? "追加中..." : "定期タスクを追加"}
         </button>
-        <button type="button" onClick={onCancel}>
+        <button type="button" className="form-button" onClick={onCancel}>
           キャンセル
         </button>
       </div>

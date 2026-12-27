@@ -50,12 +50,8 @@ function EditTaskForm({ task, seriesTasks, onChanged, onCancel }: Props) {
   };
 
   return (
-    <div id="edit-task-display">
-      <div id="edit-task-text">
-        <p className="assignment-p">|課題名</p>
-        <p className="deadline-p">|締め切り</p>
-        <p className="importance-p">|優先度</p>
-      </div>
+    <div id="edit-task-display" className="form-screen">
+      <h2>課題を編集</h2>
       <TaskForm
         initialValues={task}
         submitLabel="編集を確定"
@@ -79,28 +75,32 @@ function EditTaskForm({ task, seriesTasks, onChanged, onCancel }: Props) {
         }}
         onCancel={onCancel}
       >
-        <button type="button" onClick={handleDelete}>
-          削除
-        </button>
-        <button type="button" onClick={handleToggleComplete}>
-          {task.completed ? "未完了に戻す" : "完了"}
-        </button>
         {hasSeries && (
-          <>
-            <label>
-              <input
-                type="checkbox"
-                checked={applyToSeries}
-                onChange={(e) => setApplyToSeries(e.target.checked)}
-              />
-              シリーズ全体に適用({seriesTasks.length}件)
-            </label>
-            <button type="button" onClick={handleDeleteSeries}>
-              シリーズ全て削除
-            </button>
-          </>
+          <label className="form-check">
+            <input
+              type="checkbox"
+              checked={applyToSeries}
+              onChange={(e) => setApplyToSeries(e.target.checked)}
+            />
+            シリーズ全体に適用({seriesTasks.length}件)
+          </label>
         )}
       </TaskForm>
+
+      {/* 押し間違えないように、保存のボタンとは離しておく */}
+      <div className="form-extra">
+        <button type="button" className="form-button" onClick={handleToggleComplete}>
+          {task.completed ? "未完了に戻す" : "完了にする"}
+        </button>
+        <button type="button" className="form-button form-button-danger" onClick={handleDelete}>
+          削除
+        </button>
+        {hasSeries && (
+          <button type="button" className="form-button form-button-danger" onClick={handleDeleteSeries}>
+            シリーズ全て削除({seriesTasks.length}件)
+          </button>
+        )}
+      </div>
     </div>
   );
 }

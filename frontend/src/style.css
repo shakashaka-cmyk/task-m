@@ -42,21 +42,9 @@ header {
     display: none;
 }
 
-#add-task-text {
-    display: flex;
-}
-
-#add-task-text p {
-    margin: 10px
-;}
-
-#edit-task-text {
-    display: flex;
-}
-
 #calendar {
     display: grid;
-    grid-template-columns: repeat(7, 1fr);
+    grid-template-columns: repeat(7, minmax(0, 1fr)); /* 中身が長くても、7列を同じ幅にする */
     gap: 10px;
 }
 
@@ -68,7 +56,8 @@ header {
 
 #calendar-header {
     display: grid;
-    grid-template-columns: repeat(7, 1fr);
+    grid-template-columns: repeat(7, minmax(0, 1fr)); /* 中身が長くても、7列を同じ幅にする */
+    gap: 10px; /* 下のマスと列をそろえる */
     text-align: center;
     font-weight: bold;
 }
@@ -135,6 +124,11 @@ header {
     border-radius: 4px;
     font-size: 12px;
     cursor: pointer;
+    overflow-wrap: anywhere;
+}
+
+.calendar-more {
+    display: none; /* 省略するのはスマホだけ */
 }
 
 .high {
@@ -460,4 +454,175 @@ header {
     padding: 4px 10px;
     border-radius: 999px;
     font-size: 13px;
+}
+
+/* 課題の追加・編集画面 */
+.form-screen {
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 8px 16px 32px;
+}
+
+.task-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-top: 16px;
+}
+
+.form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.form-field input,
+.form-field select {
+    width: 100%;
+    min-height: 44px;
+    padding: 8px 12px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    box-sizing: border-box;
+    background: #fff;
+    color: #333;
+    font: inherit;
+    font-size: 16px; /* 16px より小さいと、iPhone で入力時に画面が拡大される */
+    font-weight: normal;
+}
+
+.form-check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+}
+
+.form-check input {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+}
+
+.day-picker {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: none;
+}
+
+.day-picker legend {
+    padding: 0;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.day-list {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 4px;
+}
+
+.day-option {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 0;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+}
+
+.day-option input {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+}
+
+.form-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.form-actions .form-button {
+    flex: 1;
+}
+
+.form-extra {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 28px;
+    padding-top: 20px;
+    border-top: 1px solid #ddd;
+}
+
+.form-button {
+    min-height: 44px; /* 指で押しやすい大きさ */
+    padding: 10px 12px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    background: #fff;
+    color: #333;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+.form-button-main {
+    border-color: #333;
+    background: #333;
+    color: #fff;
+}
+
+.form-button-danger {
+    border-color: #c62828;
+    color: #c62828;
+}
+
+.form-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* スマホ */
+@media (max-width: 600px) {
+    #calendar,
+    #calendar-header {
+        gap: 2px;
+    }
+
+    .day {
+        aspect-ratio: 1; /* 正方形にする */
+        min-width: 0;
+        min-height: 0;
+        padding: 2px;
+        box-sizing: border-box;
+        overflow: hidden;
+        font-size: 12px;
+        line-height: 14px;
+    }
+
+    .calendar-task {
+        margin-top: 1px;
+        padding: 0 2px;
+        border-radius: 2px;
+        font-size: 10px;
+        line-height: 13px;
+        white-space: nowrap;
+        overflow: hidden;
+    }
+
+    .calendar-task-extra {
+        display: none;
+    }
+
+    .calendar-more {
+        display: block;
+        font-size: 10px;
+        line-height: 13px;
+        text-align: center;
+        color: #333;
+    }
 }

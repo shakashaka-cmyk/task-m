@@ -37,33 +37,43 @@ function TaskForm({ initialValues = emptyValues, submitLabel, onSubmit, onCancel
   };
 
   return (
-    <form onSubmit={handleSubmit}>
-
+    <form className="task-form" onSubmit={handleSubmit}>
+      <label className="form-field">
+        課題名
         <input
-        type="text"
-        placeholder="タイトル"
-        value={title}
-        onChange={(e) => setTitle(e.target.value)}
-      />
+          type="text"
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+        />
+      </label>
 
-      <input
-        type="date"
-        value={deadline}
-        onChange={(e) => setDeadline(e.target.value)}
-      />
-      
-      <select
-        value={importance}
-        onChange={(e) => setImportance(Number(e.target.value) as 3 | 2 | 1)}
-      >
-        <option value="3">高</option>
-        <option value="2">中</option>
-        <option value="1">低</option>
-      </select>
-      
-      <button type="submit">{submitLabel}</button>
-      <button type="button" onClick={onCancel}>キャンセル</button>
+      <label className="form-field">
+        締め切り
+        <input
+          type="date"
+          value={deadline}
+          onChange={(e) => setDeadline(e.target.value)}
+        />
+      </label>
+
+      <label className="form-field">
+        優先度
+        <select
+          value={importance}
+          onChange={(e) => setImportance(Number(e.target.value) as 3 | 2 | 1)}
+        >
+          <option value="3">高</option>
+          <option value="2">中</option>
+          <option value="1">低</option>
+        </select>
+      </label>
+
       {children}
+
+      <div className="form-actions">
+        <button type="submit" className="form-button form-button-main">{submitLabel}</button>
+        <button type="button" className="form-button" onClick={onCancel}>キャンセル</button>
+      </div>
     </form>
   );
 }
