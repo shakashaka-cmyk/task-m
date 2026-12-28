@@ -10,7 +10,11 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  test:
+    uses: ./.github/workflows/test.yml
+
   deploy:
+    needs: test # テストに失敗したら、デプロイしない
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
