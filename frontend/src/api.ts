@@ -81,6 +81,7 @@ function getToken(): string {
 const REGISTER_ERRORS: Record<string, string> = {
   "username is required": "ユーザー名を入力してください",
   "password is required": "パスワードを入力してください",
+  "password is too short": "パスワードは8文字以上にしてください",
   "password is too long": "パスワードが長すぎます(半角72文字まで)",
   "username is already taken": "そのユーザー名は使われています。別の名前にしてください",
 };

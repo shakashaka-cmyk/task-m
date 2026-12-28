@@ -41,13 +41,15 @@ func TestRegisterUser(t *testing.T) {
 		wantBody  string
 		wantUsers int // その時点で登録されている人数
 	}{
-		{"ユーザー名が空", "", "pass", 400, "username is required", 0},
-		{"ユーザー名が空白だけ", " 　", "pass", 400, "username is required", 0},
+		{"ユーザー名が空", "", "password", 400, "username is required", 0},
+		{"ユーザー名が空白だけ", " \u3000", "password", 400, "username is required", 0},
 		{"パスワードが空", "taro", "", 400, "password is required", 0},
+		{"パスワードが7文字", "taro", "1234567", 400, "password is too short", 0},
+		{"日本語で7文字(21バイト)", "taro", "あいうえおかき", 400, "password is too short", 0},
 		{"パスワードが長すぎる", "taro", strings.Repeat("a", 73), 400, "password is too long", 0},
 		{"登録できる", "taro", strings.Repeat("a", 72), 200, "registered", 1},
-		{"同じユーザー名", "taro", "other", 409, "username is already taken", 1},
-		{"別のユーザー名", "hanako", "pass", 200, "registered", 2},
+		{"同じユーザー名", "taro", "other-password", 409, "username is already taken", 1},
+		{"8文字ちょうど", "hanako", "12345678", 200, "registered", 2},
 	}
 	for _, step := range steps {
 		body, err := json.Marshal(map[string]string{"username": step.username, "password": step.password})

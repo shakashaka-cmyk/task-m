@@ -11,6 +11,7 @@ import (
 	"os"
 	"strconv"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/mattn/go-sqlite3"
@@ -264,6 +265,10 @@ func registerUser(w http.ResponseWriter, r *http.Request) {
 	}
 	if req.Password == "" {
 		http.Error(w, "password is required", 400)
+		return
+	}
+	if utf8.RuneCountInString(req.Password) < 8 { // len はバイト数なので、文字数で数える
+		http.Error(w, "password is too short", 400)
 		return
 	}
 	if len(req.Password) > 72 { // bcrypt が扱えるのは 72バイトまで

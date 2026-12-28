@@ -17,6 +17,10 @@ function RegisterForm({ onBack }: Props) {
       alert("ユーザー名とパスワードを入力してください");
       return;
     }
+    if ([...password].length < 8) {
+      alert("パスワードは8文字以上にしてください");
+      return;
+    }
 
     try {
       await register(username, password);
@@ -37,7 +41,7 @@ function RegisterForm({ onBack }: Props) {
           value={username}
           onChange={(e) => setUsername(e.target.value)}
         />
-        パスワードを入力
+        パスワードを入力(8文字以上)
         <input
           id="register-password"
           type="password"
