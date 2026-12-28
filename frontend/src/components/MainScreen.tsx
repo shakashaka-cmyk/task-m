@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import type { Task } from "../task";
 import { getTasks } from "../api";
 import { updateBadge } from "../badge";
+import { sortByNewestDeadline, sortByUrgency } from "../utils";
 import TaskList from "./TaskList";
 import AddTaskForm from "./AddTaskForm";
 import EditTaskForm from "./EditTaskForm";
@@ -45,8 +46,8 @@ function MainScreen () {
     setView("edit");
   };
 
-    const incompleteTasks = tasks.filter((task) => !task.completed);
-    const completedTasks = tasks.filter((task) => task.completed);
+    const incompleteTasks = sortByUrgency(tasks.filter((task) => !task.completed));
+    const completedTasks = sortByNewestDeadline(tasks.filter((task) => task.completed));
 
      if (view === "add") {
     return <AddTaskForm onAdded={reloadAndBackToList} onCancel={backToList} />;

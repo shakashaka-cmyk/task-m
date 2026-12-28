@@ -3,6 +3,7 @@ package main
 import (
 	"database/sql"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"mime"
 	"net/http"
@@ -10,9 +11,10 @@ import (
 	"os"
 	"strconv"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/golang-jwt/jwt/v5"
-	_ "github.com/mattn/go-sqlite3"
+	"github.com/mattn/go-sqlite3"
 	"golang.org/x/crypto/bcrypt"
 )
 
@@ -256,6 +258,24 @@ func registerUser(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// 画面でも確認しているが、API を直接呼ばれることもあるので、ここでも断る
+	if strings.TrimSpace(req.Username) == "" {
+		http.Error(w, "username is required", 400)
+		return
+	}
+	if req.Password == "" {
+		http.Error(w, "password is required", 400)
+		return
+	}
+	if utf8.RuneCountInString(req.Password) < 8 { // len はバイト数なので、文字数で数える
+		http.Error(w, "password is too short", 400)
+		return
+	}
+	if len(req.Password) > 72 { // bcrypt が扱えるのは 72バイトまで
+		http.Error(w, "password is too long", 400)
+		return
+	}
+
 	hash, err := bcrypt.GenerateFromPassword(
 		[]byte(req.Password),
 		bcrypt.DefaultCost,
@@ -277,6 +297,13 @@ func registerUser(w http.ResponseWriter, r *http.Request) {
 		string(hash),
 	)
 
+	// 重複は DB の UNIQUE に見つけてもらう
+	// 先に検索して確かめる方法だと、検索と登録の間に、同じ名前で登録されることがある
+	var sqliteErr sqlite3.Error
+	if errors.As(err, &sqliteErr) && sqliteErr.ExtendedCode == sqlite3.ErrConstraintUnique {
+		http.Error(w, "username is already taken", 409)
+		return
+	}
 	if err != nil {
 		http.Error(w, err.Error(), 500)
 		return
@@ -507,12 +534,14 @@ func main() {
 	})
 
 	mux.HandleFunc("/me/push-subscriptions", func(w http.ResponseWriter, r *http.Request) {
-		if r.Method == "POST" {
+		switch r.Method {
+		case "POST":
 			savePushSubscription(w, r)
-			return
+		case "DELETE":
+			deletePushSubscription(w, r)
+		default:
+			http.Error(w, "Method Not Allowed", 405)
 		}
-
-		http.Error(w, "Method Not Allowed", 405)
 	})
 
 	fs := http.FileServer(http.Dir("/home/ubuntu/task-m/frontend/dist"))

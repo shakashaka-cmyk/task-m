@@ -2,11 +2,7 @@ import { useEffect, useState } from "react";
 import type { SyntheticEvent } from "react";
 import { getSettings, updateSettings } from "../api";
 
-type Props = {
-  onBack: () => void;
-};
-
-function NotificationSettings({ onBack }: Props) {
+function NotificationSettings() {
   const [email, setEmail] = useState("");
   const [enabled, setEnabled] = useState(false);
   const [time, setTime] = useState("08:00");
@@ -62,11 +58,17 @@ function NotificationSettings({ onBack }: Props) {
 
   return (
     <form className="settings-form" onSubmit={handleSubmit}>
-      <button type="button" className="settings-back" onClick={onBack}>
-        ← 戻る
-      </button>
-      <p className="menu-title">通知設定</p>
+      <p className="settings-heading">通知する時刻</p>
+      <label className="settings-row settings-column">
+        毎日この時刻に送ります(プッシュ・メール共通)
+        <input
+          type="time"
+          value={time}
+          onChange={(e) => setTime(e.target.value)}
+        />
+      </label>
 
+      <p className="settings-heading">メール通知</p>
       <label className="settings-row">
         <input
           type="checkbox"
@@ -83,15 +85,6 @@ function NotificationSettings({ onBack }: Props) {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder="example@gmail.com"
-        />
-      </label>
-
-      <label className="settings-row settings-column">
-        通知する時刻(毎日)
-        <input
-          type="time"
-          value={time}
-          onChange={(e) => setTime(e.target.value)}
         />
       </label>
 

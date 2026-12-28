@@ -77,20 +77,29 @@ function getToken(): string {
     return token;
 }
 
+// Go が返す英語のエラーを、日本語に直す
+const REGISTER_ERRORS: Record<string, string> = {
+  "username is required": "ユーザー名を入力してください",
+  "password is required": "パスワードを入力してください",
+  "password is too short": "パスワードは8文字以上にしてください",
+  "password is too long": "パスワードが長すぎます(半角72文字まで)",
+  "username is already taken": "そのユーザー名は使われています。別の名前にしてください",
+};
+
 export async function register(username: string, password: string): Promise<void> {
-    const response = await fetch(
-        "/register",
-        {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-                username,
-                password
-            }),
-        });
-         if (!response.ok) throw new Error("登録失敗");
+  const response = await fetch("/register", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ username, password }),
+  }).catch(() => {
+    throw new Error("通信に失敗しました。電波を確認して、もう一度試してください");
+  });
+  if (!response.ok) {
+    const text = (await response.text()).trim();
+    throw new Error(REGISTER_ERRORS[text] ?? "登録に失敗しました");
+  }
 }
 
 export async function login(username: string, password: string):Promise<string> {
@@ -176,5 +185,21 @@ export async function savePushSubscription(
   });
   if (!response.ok) {
     throw new Error("通知の登録に失敗しました");
+  }
+}
+
+// この端末の宛先を、サーバーから消してもらう
+export async function deletePushSubscription(endpoint: string): Promise<void> {
+  const response = await fetch("/me/push-subscriptions", {
+    method: "DELETE",
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": "Bearer " + getToken(),
+    },
+    body: JSON.stringify({ endpoint }),
+    signal: AbortSignal.timeout(5000), // 電波が悪くても、ログアウトを長く待たせない
+  });
+  if (!response.ok) {
+    throw new Error("通知の解除に失敗しました");
   }
 }

@@ -1,4 +1,8 @@
-import { getPushPublicKey, savePushSubscription } from "./api";
+import {
+  deletePushSubscription,
+  getPushPublicKey,
+  savePushSubscription,
+} from "./api";
 
 // この端末のブラウザが、プッシュ通知に対応しているか
 // iPhone では、ホーム画面に追加したアプリから開いたときだけ true になる
@@ -39,5 +43,43 @@ export async function enablePush(): Promise<void> {
   }
 
   // ④ 宛先を Go に送って、DB に保存してもらう
-  await savePushSubscription(subscription);
+  try {
+    await savePushSubscription(subscription);
+  } catch (error) {
+    // ブラウザにだけ残ると「登録済み」に見えてしまうので、元に戻す
+    await subscription.unsubscribe().catch(console.error);
+    throw error;
+  }
+}
+
+// この端末の宛先。登録していなければ null
+async function getCurrentSubscription(): Promise<PushSubscription | null> {
+  if (!isPushSupported()) {
+    return null;
+  }
+  const registration = await navigator.serviceWorker.getRegistration();
+  return (await registration?.pushManager.getSubscription()) ?? null;
+}
+
+export async function isPushEnabled(): Promise<boolean> {
+  return (await getCurrentSubscription()) !== null;
+}
+
+// この端末でプッシュ通知を受け取るのをやめる
+export async function disablePush(): Promise<void> {
+  const subscription = await getCurrentSubscription();
+  if (!subscription) {
+    return;
+  }
+
+  // ブラウザと DB の、どちらか片方が消えれば通知は届かなくなる
+  // (ブラウザだけ消えたときは、次に送った Go が 410 を受け取って DB からも消す)
+  const [browser, server] = await Promise.allSettled([
+    subscription.unsubscribe(),
+    deletePushSubscription(subscription.endpoint),
+  ]);
+  const browserDone = browser.status === "fulfilled" && browser.value;
+  if (!browserDone && server.status === "rejected") {
+    throw new Error("通知を止められませんでした。もう一度試してください");
+  }
 }

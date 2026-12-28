@@ -52,8 +52,14 @@ function Menu({ onClose, onLogout }: Props) {
           </>
         ) : (
           <>
-            <NotificationSettings onBack={() => setView("main")} />
+            <button type="button" className="settings-back" onClick={() => setView("main")}>
+              ← 戻る
+            </button>
+            <p className="menu-title settings-title">通知設定</p>
+
+            {/* メールは入力の手間が多いので、ボタン1つで済むプッシュを先に見せる */}
             <PushSettings />
+            <NotificationSettings />
           </>
         )}
       </nav>

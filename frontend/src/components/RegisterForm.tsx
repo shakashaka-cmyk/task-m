@@ -13,8 +13,12 @@ function RegisterForm({ onBack }: Props) {
   const handleSubmit = async (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    if (!username || !password) {
+    if (!username.trim() || !password) {
       alert("ユーザー名とパスワードを入力してください");
+      return;
+    }
+    if ([...password].length < 8) {
+      alert("パスワードは8文字以上にしてください");
       return;
     }
 
@@ -22,8 +26,8 @@ function RegisterForm({ onBack }: Props) {
       await register(username, password);
       alert("登録成功。ログインしてください");
       onBack();
-    } catch {
-      alert("登録失敗");
+    } catch (error) {
+      alert(error instanceof Error ? error.message : "登録に失敗しました");
     }
   };
 
@@ -37,7 +41,7 @@ function RegisterForm({ onBack }: Props) {
           value={username}
           onChange={(e) => setUsername(e.target.value)}
         />
-        パスワードを入力
+        パスワードを入力(8文字以上)
         <input
           id="register-password"
           type="password"

@@ -100,6 +100,37 @@ func savePushSubscription(w http.ResponseWriter, r *http.Request) {
 	w.Write([]byte("saved"))
 }
 
+// この端末の宛先を、DBから消す
+func deletePushSubscription(w http.ResponseWriter, r *http.Request) {
+	userID, err := getUserID(r)
+	if err != nil {
+		http.Error(w, "unauthorized", 401)
+		return
+	}
+
+	var req struct {
+		Endpoint string `json:"endpoint"`
+	}
+	err = json.NewDecoder(r.Body).Decode(&req)
+	if err != nil {
+		http.Error(w, err.Error(), 400)
+		return
+	}
+
+	// user_id も条件に入れて、他の人の宛先は消せないようにする
+	_, err = db.Exec(`
+		DELETE FROM push_subscriptions
+		WHERE endpoint = ?
+		  AND user_id = ?
+	`, req.Endpoint, userID)
+	if err != nil {
+		http.Error(w, err.Error(), 500)
+		return
+	}
+
+	w.Write([]byte("deleted"))
+}
+
 // 1つの宛先に、プッシュ通知を送る
 // 送り先は端末ではなく、Google や Apple のプッシュサービス。そこから端末に届く
 func sendPush(s PushSubscription, message []byte) error {
