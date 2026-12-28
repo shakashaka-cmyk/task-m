@@ -13,7 +13,7 @@ function RegisterForm({ onBack }: Props) {
   const handleSubmit = async (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    if (!username || !password) {
+    if (!username.trim() || !password) {
       alert("ユーザー名とパスワードを入力してください");
       return;
     }
@@ -22,8 +22,8 @@ function RegisterForm({ onBack }: Props) {
       await register(username, password);
       alert("登録成功。ログインしてください");
       onBack();
-    } catch {
-      alert("登録失敗");
+    } catch (error) {
+      alert(error instanceof Error ? error.message : "登録に失敗しました");
     }
   };
 
