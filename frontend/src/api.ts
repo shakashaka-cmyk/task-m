@@ -178,3 +178,19 @@ export async function savePushSubscription(
     throw new Error("通知の登録に失敗しました");
   }
 }
+
+// この端末の宛先を、サーバーから消してもらう
+export async function deletePushSubscription(endpoint: string): Promise<void> {
+  const response = await fetch("/me/push-subscriptions", {
+    method: "DELETE",
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": "Bearer " + getToken(),
+    },
+    body: JSON.stringify({ endpoint }),
+    signal: AbortSignal.timeout(5000), // 電波が悪くても、ログアウトを長く待たせない
+  });
+  if (!response.ok) {
+    throw new Error("通知の解除に失敗しました");
+  }
+}

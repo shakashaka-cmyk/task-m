@@ -507,12 +507,14 @@ func main() {
 	})
 
 	mux.HandleFunc("/me/push-subscriptions", func(w http.ResponseWriter, r *http.Request) {
-		if r.Method == "POST" {
+		switch r.Method {
+		case "POST":
 			savePushSubscription(w, r)
-			return
+		case "DELETE":
+			deletePushSubscription(w, r)
+		default:
+			http.Error(w, "Method Not Allowed", 405)
 		}
-
-		http.Error(w, "Method Not Allowed", 405)
 	})
 
 	fs := http.FileServer(http.Dir("/home/ubuntu/task-m/frontend/dist"))

@@ -4,6 +4,7 @@ import RegisterForm from "./components/RegisterForm";
 import MainScreen from "./components/MainScreen";
 import Header from "./components/Header";
 import { clearBadge } from "./badge";
+import { disablePush } from "./push";
 
 type AuthView = "login" | "register";
 
@@ -27,7 +28,15 @@ function App() {
     );
   }
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+  // ログアウトした端末に、通知が届き続けないようにする
+  // Go に本人だと伝えるトークンが要るので、消す前にやる
+  try {
+    await disablePush();
+  } catch (error) {
+    console.error(error); // 失敗しても、ログアウトはできるようにする
+  }
+
   localStorage.removeItem("token");
   localStorage.removeItem("username");
   setIsLoggedIn(false);
