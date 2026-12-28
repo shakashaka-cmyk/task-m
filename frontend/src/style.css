@@ -279,6 +279,7 @@ header {
     height: 100%;
     box-sizing: border-box;
     padding: 20px;
+    overflow-y: auto; /* 画面が低いスマホでも、下の保存ボタンまで動かせる */
     background: #f8f9fa;
     color: #333;
     box-shadow: 2px 0 8px rgba(0, 0, 0, 0.15);
@@ -365,9 +366,18 @@ header {
     display: flex;
     flex-direction: column;
     gap: 14px;
-    margin-top: 24px;
-    padding-top: 16px;
-    border-top: 1px solid #ddd;
+    margin-bottom: 24px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid #ddd;
+}
+
+.settings-title {
+    margin: 14px 0 20px;
+}
+
+.settings-heading {
+    margin: 0;
+    font-weight: bold;
 }
 
 .settings-back {

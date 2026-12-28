@@ -97,11 +97,23 @@ export function generateRegularDates(
   return result;
 }
 
+// 緊急度の高い順に並べる。同じ緊急度なら、締め切りが早いほうを上にする
+// [...tasks] でコピーしてから並べるので、元の配列は変わらない
+export function sortByUrgency(tasks: Task[]): Task[] {
+    return [...tasks].sort(
+        (a, b) =>
+            calculateUrgency(b) - calculateUrgency(a) ||
+            a.deadline.localeCompare(b.deadline)
+    );
+}
+
+// 締め切り日の新しい順に並べる
+export function sortByNewestDeadline(tasks: Task[]): Task[] {
+    return [...tasks].sort((a, b) => b.deadline.localeCompare(a.deadline));
+}
+
 export function getTopPriorityTasks(tasks: Task[], count = 3): Task[] {
-    return tasks
-        .filter((task) => !task.completed)
-        .sort((a, b) => calculateUrgency(b) - calculateUrgency(a))
-        .slice(0, count);
+    return sortByUrgency(tasks.filter((task) => !task.completed)).slice(0, count);
 }
 
 export function toDateString(date: Date): string {

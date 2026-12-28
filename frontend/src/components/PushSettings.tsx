@@ -21,12 +21,12 @@ function PushSettings() {
 
   return (
     <section className="push-settings">
-      <p className="menu-title">プッシュ通知</p>
+      <p className="settings-heading">プッシュ通知</p>
 
       {isPushSupported() ? (
         <>
           <p className="settings-note">
-            通知を受け取りたい端末ごとに、登録が必要です。
+            今日が期限の、未完了の課題の数を送ります。受け取りたい端末ごとに、登録が必要です。
           </p>
           <button className="menu-item" onClick={handleEnable} disabled={saving}>
             {saving ? "登録中..." : "この端末で通知を受け取る"}
